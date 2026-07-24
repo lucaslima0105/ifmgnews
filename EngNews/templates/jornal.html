@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFMG News — Jornal de Engenharia</title>
+<link rel="icon" type="image/png" href="/static/favicon-192.png">
+<style>
+  :root {
+    --verde: #2fa241; --verde-escuro: #1f7a2f; --vermelho: #c8191e;
+    --ink: #141414; --steel: #2c3947; --gray: #6e6e73; --line: #e3e3e3;
+    --paper: #f6f5f3; --white: #fff; --ok: #1f7a33;
+    --sombra: 0 1px 3px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  a { color: inherit; }
+
+  /* ---------- Topbar utilitária ---------- */
+  .topbar { background: var(--ink); color: #b9c8bd; font-size: .74rem; }
+  .topbar-inner { max-width: 1160px; margin: 0 auto; padding: 7px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .topbar a { color: #d7e6da; text-decoration: none; font-weight: 600; }
+  .topbar a:hover { color: #fff; }
+
+  /* ---------- Masthead ---------- */
+  .masthead { background: var(--white); border-bottom: 1px solid var(--line); padding: 22px 0; }
+  .masthead-inner { max-width: 1160px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .marca { display: flex; align-items: center; gap: 20px; text-decoration: none; }
+  .marca img { height: 130px; display: block; }
+  .marca .divisor { width: 1px; height: 76px; background: var(--line); }
+  .marca .wordmark { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 2.8rem; color: var(--ink); letter-spacing: -.3px; }
+  .marca .wordmark span { color: var(--verde); }
+  .marca .sub { font-size: .92rem; color: var(--gray); letter-spacing: .06em; text-transform: uppercase; margin-top: 3px; }
+  .masthead .acoes { display: flex; gap: 10px; align-items: center; }
+  .btn-assinar {
+    background: var(--verde); color: #fff; text-decoration: none; font-weight: 800;
+    padding: 10px 22px; font-size: .88rem; transition: background .15s;
+  }
+  .btn-assinar:hover { background: var(--verde-escuro); }
+  .btn-login { color: var(--steel); text-decoration: none; font-size: .84rem; font-weight: 600; padding: 10px 6px; }
+  .btn-login:hover { color: var(--ink); }
+
+  /* ---------- Faixa verde + ticker ---------- */
+  .faixa { background: var(--verde); position: sticky; top: 0; z-index: 60; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .faixa-inner { max-width: 1160px; margin: 0 auto; padding: 0 12px; display: flex; align-items: center; }
+  .faixa .eds { display: flex; overflow-x: auto; }
+  .faixa button {
+    background: none; border: none; cursor: pointer; white-space: nowrap;
+    color: rgba(255,255,255,.88); font-size: .88rem; font-weight: 700;
+    padding: 13px 16px; position: relative; font-family: inherit;
+  }
+  .faixa button:hover, .faixa button.ativa { background: var(--verde-escuro); color: #fff; }
+  .faixa button.ativa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; }
+  .busca { margin-left: auto; display: flex; align-items: center; }
+  .busca input {
+    background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.4); color: #fff;
+    padding: 8px 14px; font-size: .84rem; width: 190px; font-family: inherit;
+  }
+  .busca input::placeholder { color: rgba(255,255,255,.75); }
+  .busca input:focus { outline: none; background: rgba(0,0,0,.3); border-color: #fff; }
+
+  .ticker { background: #fff; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .ticker-inner { max-width: 1160px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 14px; height: 42px; }
+  .ticker .selo {
+    background: var(--vermelho); color: #fff; font-weight: 800; font-size: .68rem;
+    padding: 4px 10px; letter-spacing: .1em; white-space: nowrap; display: flex; gap: 6px; align-items: center;
+  }
+  .ticker .selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulso 1.4s infinite; }
+  @keyframes pulso { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .ticker .trilho { overflow: hidden; flex: 1; }
+  .ticker .fita { display: inline-block; white-space: nowrap; animation: rolar 45s linear infinite; font-size: .84rem; }
+  .ticker .fita span { margin-right: 44px; color: var(--steel); }
+  .ticker .fita b { color: var(--verde-escuro); margin-right: 8px; }
+  @keyframes rolar { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  main { max-width: 1160px; margin: 0 auto; padding: 24px 20px 60px; }
+  .layout { display: grid; grid-template-columns: 1fr 300px; gap: 26px; }
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: var(--white); border: 1px solid var(--line); margin-bottom: 24px;
+    display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden;
+    border-top: 4px solid var(--vermelho); transition: box-shadow .2s;
+  }
+  .hero:hover { box-shadow: var(--sombra); }
+  @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+  .hero .img { min-height: 280px; background: var(--ink) center/cover no-repeat; position: relative; }
+  .hero .img .sem-img {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #4a6650; font-size: 4rem; background: linear-gradient(135deg, #16221a 0%, #1f3527 60%, #2c3f30 100%);
+  }
+  .hero .corpo { padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+  .chapeu { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--verde-escuro); }
+  .chapeu.destaque { color: var(--vermelho); }
+  .hero h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.4px; }
+  .hero h2 a { text-decoration: none; }
+  .hero h2 a:hover { text-decoration: underline; text-decoration-color: var(--vermelho); text-underline-offset: 4px; }
+  .hero p { color: var(--steel); font-size: .95rem; line-height: 1.6; }
+  .metadados { margin-top: auto; display: flex; gap: 12px; align-items: center; font-size: .76rem; color: var(--gray); flex-wrap: wrap; }
+  .metadados .fonte { color: var(--verde-escuro); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+  .btn-zap {
+    margin-left: auto; text-decoration: none; font-weight: 700; font-size: .76rem;
+    color: #1f7a33; border: 1.5px solid #1f7a33; padding: 5px 12px; transition: all .15s;
+  }
+  .btn-zap:hover { background: #1f7a33; color: #fff; }
+
+  /* ---------- Grade genérica ---------- */
+  .grade { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grade { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grade { grid-template-columns: 1fr; } }
+  .cartao {
+    background: var(--white); border: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: box-shadow .18s, transform .18s;
+  }
+  .cartao:hover { box-shadow: var(--sombra); transform: translateY(-2px); }
+  .cartao .thumb { height: 150px; background: var(--ink) center/cover no-repeat; position: relative; }
+  .cartao .thumb .sem-img {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #4a6650; font-size: 2.2rem; background: linear-gradient(135deg, #16221a, #2c3f30);
+  }
+  .cartao .corpo { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .cartao h3 { font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.3; }
+  .cartao h3 a { text-decoration: none; }
+  .cartao h3 a:hover { text-decoration: underline; text-decoration-color: var(--vermelho); text-underline-offset: 3px; }
+  .cartao p { color: var(--steel); font-size: .84rem; line-height: 1.55; }
+
+  /* ---------- Seções por categoria (estilo jornal com editorias) ---------- */
+  .secao { margin: 34px 0 8px; }
+  .secao .cabeca-secao {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    padding-bottom: 8px; border-bottom: 3px solid var(--linha-secao, var(--verde));
+  }
+  .secao .cabeca-secao h2 {
+    font-family: Georgia, serif; font-size: 1.2rem; font-weight: 700;
+    color: var(--ink); text-transform: none;
+  }
+  .secao .cabeca-secao .marcador {
+    width: 10px; height: 10px; background: var(--linha-secao, var(--verde));
+  }
+  .secao .cabeca-secao .ver-mais {
+    margin-left: auto; font-size: .78rem; font-weight: 700; color: var(--gray);
+    text-decoration: none; cursor: pointer;
+  }
+  .secao .cabeca-secao .ver-mais:hover { color: var(--verde-escuro); }
+  .grade-secao { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 860px) { .grade-secao { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grade-secao { grid-template-columns: 1fr; } }
+  .cartao-mini { display: flex; gap: 10px; background: var(--white); border: 1px solid var(--line); overflow: hidden; transition: box-shadow .15s; }
+  .cartao-mini:hover { box-shadow: var(--sombra); }
+  .cartao-mini .thumb-mini { width: 92px; min-width: 92px; height: 100%; background: var(--ink) center/cover no-repeat; position: relative; }
+  .cartao-mini .thumb-mini .sem-img { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #4a6650; font-size: 1.3rem; background: linear-gradient(135deg, #16221a, #2c3f30); }
+  .cartao-mini .corpo-mini { padding: 10px 12px 10px 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+  .cartao-mini h4 { font-family: Georgia, serif; font-size: .86rem; line-height: 1.3; }
+  .cartao-mini h4 a { text-decoration: none; color: var(--ink); }
+  .cartao-mini h4 a:hover { color: var(--verde-escuro); }
+  .cartao-mini .fonte-mini { font-size: .68rem; color: var(--gray); font-weight: 700; text-transform: uppercase; }
+
+  /* ---------- Sidebar ---------- */
+  .widget { background: var(--white); border: 1px solid var(--line); margin-bottom: 18px; }
+  .widget .cabeca {
+    padding: 12px 16px; border-bottom: 3px solid var(--vermelho);
+    font-weight: 800; font-size: .82rem; text-transform: uppercase; letter-spacing: .1em;
+  }
+  .mais-lidas li {
+    list-style: none; display: flex; gap: 14px; padding: 13px 16px;
+    border-bottom: 1px solid var(--line); align-items: flex-start;
+  }
+  .mais-lidas li:last-child { border-bottom: none; }
+  .mais-lidas .num { font-family: Georgia, serif; font-size: 1.6rem; font-weight: 700; color: #c9c9c9; line-height: 1; }
+  .mais-lidas .conteudo { display: flex; flex-direction: column; gap: 4px; }
+  .mais-lidas a { text-decoration: none; font-size: .87rem; font-weight: 600; line-height: 1.35; }
+  .mais-lidas a:hover { color: var(--verde-escuro); }
+  .mais-lidas .leituras { font-size: .72rem; color: var(--gray); display: flex; align-items: center; gap: 4px; }
+
+  .widget-assine {
+    background: var(--ink); color: #fff; border: none; padding: 24px 20px; text-align: center;
+  }
+  .widget-assine .preco { font-family: Georgia, serif; font-size: 2.4rem; font-weight: 700; margin: 8px 0 2px; color: #fff; }
+  .widget-assine .preco small { font-size: .95rem; font-weight: 400; color: #a9bdae; }
+  .widget-assine p { color: #c7d6cb; font-size: .84rem; line-height: 1.55; margin: 10px 0 16px; }
+  .widget-assine ul { text-align: left; margin: 0 0 18px; padding: 0 4px; }
+  .widget-assine li { list-style: none; font-size: .82rem; color: #d7e6da; padding: 5px 0; }
+  .widget-assine li::before { content: "✓"; color: var(--verde); font-weight: 800; margin-right: 8px; }
+  .widget-assine a {
+    display: block; background: var(--verde); color: #fff; text-decoration: none;
+    padding: 13px; font-weight: 800; font-size: .95rem; transition: background .15s;
+  }
+  .widget-assine a:hover { background: var(--verde-escuro); }
+  .widget-assine .titulo { font-size: .78rem; letter-spacing: .16em; color: var(--vermelho); font-weight: 800; }
+
+  .widget-ifmg { padding: 16px; font-size: .84rem; color: var(--steel); line-height: 1.6; }
+  .widget-ifmg img { height: 34px; margin-bottom: 10px; }
+
+  .carregando { text-align: center; color: var(--gray); padding: 60px 0; grid-column: 1 / -1; }
+  .carregando::before {
+    content: ""; display: block; width: 34px; height: 34px; margin: 0 auto 12px;
+    border: 3px solid var(--line); border-top-color: var(--verde); border-radius: 50%;
+    animation: girar .8s linear infinite;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  footer { background: var(--ink); color: #b3b3b3; margin-top: 48px; border-top: 5px solid var(--verde); }
+  .footer-inner {
+    max-width: 1160px; margin: 0 auto; padding: 44px 20px 36px;
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; font-size: .84rem;
+  }
+  @media (max-width: 860px) { .footer-inner { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .footer-inner { grid-template-columns: 1fr; } }
+  .footer-marca { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .footer-logo-chip {
+    background: #fff; padding: 8px 10px; display: flex; align-items: center; justify-content: center;
+    border-radius: 4px;
+  }
+  .footer-logo { height: 46px; display: block; }
+  .footer-marca .nome { font-family: Georgia, serif; font-weight: 700; font-size: 1.3rem; color: #fff; }
+  .footer-marca .nome span { color: #6bd47f; }
+  footer p.descricao { color: #9aa5a0; line-height: 1.65; font-size: .84rem; max-width: 340px; }
+  footer h4 {
+    color: #fff; font-size: .78rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .1em; margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 2px solid #2a352e;
+  }
+  footer a {
+    color: #b9c2bd; text-decoration: none; display: flex; align-items: center; gap: 8px;
+    padding: 6px 0; cursor: pointer; font-size: .85rem; transition: color .15s, gap .15s;
+  }
+  footer a::before { content: "›"; color: var(--verde); font-weight: 800; }
+  footer a:hover { color: #fff; gap: 11px; }
+  .footer-social { display: flex; gap: 10px; margin-top: 4px; }
+  .footer-social a {
+    padding: 0; width: 34px; height: 34px; border-radius: 50%; background: #1f2a23;
+    display: flex; align-items: center; justify-content: center; font-size: .95rem;
+  }
+  .footer-social a::before { content: none; }
+  .footer-social a:hover { background: var(--verde); }
+  .footer-base {
+    border-top: 1px solid #2a352e; padding: 16px 20px; text-align: center;
+    font-size: .74rem; color: #808080; display: flex; justify-content: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .footer-base b { color: #aaa; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span id="data-hoje"></span>
+    <span>
+      <a href="/assinar">Assine por R$ 19,90/mês</a> &nbsp;·&nbsp;
+      {% if logado %}<a href="/painel">Painel</a> &nbsp;·&nbsp; <a href="/logout">Sair</a>
+      {% else %}<a href="/login">Entrar</a>{% endif %}
+    </span>
+  </div>
+</div>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="marca" href="/">
+      <img src="/static/logoifmg.png" alt="Instituto Federal de Minas Gerais">
+      <div class="divisor"></div>
+      <div>
+        <div class="wordmark">IFMG <span>News</span></div>
+        <div class="sub">Jornal de Engenharia</div>
+      </div>
+    </a>
+    <div class="acoes">
+      <a class="btn-login" href="{% if logado %}/painel{% else %}/login{% endif %}">{% if logado %}⚙ Painel{% else %}Entrar{% endif %}</a>
+      <a class="btn-assinar" href="/assinar">ASSINE · R$ 19,90</a>
+    </div>
+  </div>
+</div>
+
+<nav class="faixa">
+  <div class="faixa-inner">
+    <div class="eds" id="editorias">
+      <button class="ativa" data-ed="todas">Últimas</button>
+    </div>
+    <div class="busca">
+      <input type="search" id="campo-busca" placeholder="Buscar notícias…">
+    </div>
+  </div>
+</nav>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="selo">ÚLTIMAS</span>
+    <div class="trilho"><div class="fita" id="fita-ticker"></div></div>
+  </div>
+</div>
+
+<main>
+  <div class="layout">
+    <div>
+      <div id="area-hero"></div>
+      <div class="grade" id="grade-noticias">
+        <div class="carregando">Carregando o jornal…</div>
+      </div>
+      <div id="area-secoes"></div>
+    </div>
+
+    <aside>
+      <div class="widget widget-assine">
+        <div class="titulo">ASSINATURA DIGITAL</div>
+        <div class="preco">R$ 19,90<small>/mês</small></div>
+        <p>O essencial da engenharia, todos os dias no seu WhatsApp.</p>
+        <ul>
+          <li>Boletim diário no WhatsApp</li>
+          <li>Curadoria de fontes especializadas</li>
+          <li>Automação, elétrica, mecânica, civil e mais</li>
+          <li>Cancele quando quiser</li>
+        </ul>
+        <a href="/assinar">ASSINE AGORA</a>
+      </div>
+
+      <div class="widget">
+        <div class="cabeca">Mais lidas</div>
+        <ul class="mais-lidas" id="mais-lidas"></ul>
+      </div>
+
+      <div class="widget">
+        <div class="cabeca">Sobre o IFMG News</div>
+        <div class="widget-ifmg">
+          <img src="/static/logoifmg.png" alt="IFMG">
+          O <b>IFMG News</b> é um jornal digital acadêmico do
+          <b>Instituto Federal de Minas Gerais</b> que monitora as principais
+          fontes de engenharia, automação industrial e sistemas embarcados,
+          entregando um boletim diário direto no WhatsApp dos assinantes.
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-marca">
+        <span class="footer-logo-chip"><img class="footer-logo" src="/static/logoifmg.png" alt="IFMG"></span>
+        <span class="nome">IFMG <span>News</span></span>
+      </div>
+      <p class="descricao">
+        Jornal digital de engenharia — projeto acadêmico do Instituto Federal de
+        Minas Gerais. Curadoria automática de notícias de automação industrial,
+        elétrica, mecânica, civil e sistemas embarcados.
+      </p>
+      <div class="footer-social">
+        <a href="/assinar" title="Assine no WhatsApp">📲</a>
+        <a href="/" title="Início">📰</a>
+        <a href="/login" title="Painel">⚙️</a>
+      </div>
+    </div>
+    <div>
+      <h4>Editorias</h4>
+      <a data-ed-link="Automação">Automação</a>
+      <a data-ed-link="Indústria 4.0">Indústria 4.0</a>
+      <a data-ed-link="Elétrica & Energia">Elétrica &amp; Energia</a>
+      <a data-ed-link="Mecânica">Mecânica</a>
+    </div>
+    <div>
+      <h4>Mais editorias</h4>
+      <a data-ed-link="Civil & Infraestrutura">Civil &amp; Infraestrutura</a>
+      <a data-ed-link="Embarcados">Embarcados</a>
+      <a data-ed-link="Robótica">Robótica</a>
+    </div>
+    <div>
+      <h4>IFMG News</h4>
+      <a href="/assinar">Assinar — R$ 19,90/mês</a>
+      <a href="/login">Área do administrador</a>
+      <a href="https://www.ifmg.edu.br" target="_blank" rel="noopener">Site oficial do IFMG</a>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>© 2026 <b>IFMG News</b></span>
+    <span>·</span>
+    <span>Projeto acadêmico do Instituto Federal de Minas Gerais</span>
+    <span>·</span>
+    <span>Conteúdo agregado das fontes originais, com crédito e link</span>
+  </div>
+</footer>
+
+<script>
+let NOTICIAS = [];
+let CATEGORIAS = {};
+let EDITORIA = 'todas';
+let BUSCA = '';
+
+document.getElementById('data-hoje').textContent =
+  new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function tempoLeitura(n) {
+  const palavras = ((n.titulo || '') + ' ' + (n.resumo || '')).split(/\s+/).length;
+  return Math.max(1, Math.round(palavras / 40)) + ' min de leitura';
+}
+function dataFmt(n) {
+  return n.publicado
+    ? new Date(n.publicado).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+}
+function linkZap(n) {
+  return 'https://wa.me/?text=' + encodeURIComponent(n.titulo + '\n' + n.link + '\n— via IFMG News');
+}
+function chapeuDe(n) {
+  return (n.categorias && n.categorias[0]) ? n.categorias[0] : 'Engenharia';
+}
+function corDe(cat) {
+  return CATEGORIAS[cat] || '#2fa241';
+}
+
+// número de leituras simulado (fictício, sem analytics real) — determinístico
+// por notícia, então não muda a cada atualização da página.
+function hashTexto(txt) {
+  let h = 0;
+  for (let i = 0; i < txt.length; i++) { h = (h * 31 + txt.charCodeAt(i)) | 0; }
+  return Math.abs(h);
+}
+function leiturasDe(n) {
+  const base = hashTexto(n.link || n.titulo);
+  return 800 + (base % 14200); // entre ~800 e ~15.000 leituras
+}
+function formatarLeituras(num) {
+  if (num >= 1000) return (num / 1000).toFixed(1).replace('.', ',') + ' mil leitores';
+  return num + ' leitores';
+}
+
+function filtrada() {
+  return NOTICIAS.filter(n => {
+    const okEd = EDITORIA === 'todas' ? true : (n.categorias || []).includes(EDITORIA);
+    const okBusca = !BUSCA ||
+      (n.titulo + ' ' + n.resumo).toLowerCase().includes(BUSCA.toLowerCase());
+    return okEd && okBusca;
+  });
+}
+
+function cartaoMini(n) {
+  return `
+    <article class="cartao-mini">
+      <div class="thumb-mini" ${n.imagem ? `style="background-image:url('${n.imagem}')"` : ''}>
+        ${n.imagem ? '' : '<div class="sem-img">⚙</div>'}
+      </div>
+      <div class="corpo-mini">
+        <span class="fonte-mini">${n.fonte}</span>
+        <h4><a href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a></h4>
+      </div>
+    </article>`;
+}
+
+function renderSecoes() {
+  const area = document.getElementById('area-secoes');
+  // só monta seções quando estamos vendo "Últimas" (visão geral da capa)
+  if (EDITORIA !== 'todas' || BUSCA) { area.innerHTML = ''; return; }
+
+  const nomes = Object.keys(CATEGORIAS);
+  const blocos = nomes.map(nome => {
+    const itens = NOTICIAS.filter(n => (n.categorias || []).includes(nome)).slice(0, 9);
+    if (itens.length < 2) return '';
+    return `
+      <section class="secao" style="--linha-secao:${corDe(nome)}">
+        <div class="cabeca-secao">
+          <span class="marcador"></span>
+          <h2>${nome}</h2>
+          <a class="ver-mais" onclick="filtrarEditoria('${nome}')">Ver tudo ▸</a>
+        </div>
+        <div class="grade-secao">${itens.map(cartaoMini).join('')}</div>
+      </section>`;
+  }).join('');
+  area.innerHTML = blocos;
+}
+
+function render() {
+  const lista = filtrada();
+  const heroEl = document.getElementById('area-hero');
+  const grade = document.getElementById('grade-noticias');
+
+  if (!lista.length) {
+    heroEl.innerHTML = '';
+    grade.innerHTML = '<div class="carregando" style="padding:40px 0">Nenhuma notícia encontrada.</div>';
+    document.getElementById('area-secoes').innerHTML = '';
+    return;
+  }
+
+  const [hero, ...resto] = lista;
+  heroEl.innerHTML = `
+    <article class="hero">
+      <div class="img" ${hero.imagem ? `style="background-image:url('${hero.imagem}')"` : ''}>
+        ${hero.imagem ? '' : '<div class="sem-img">⚙</div>'}
+      </div>
+      <div class="corpo">
+        <div class="chapeu destaque">● ${chapeuDe(hero)} · DESTAQUE</div>
+        <h2><a href="${hero.link}" target="_blank" rel="noopener">${hero.titulo}</a></h2>
+        <p>${(hero.resumo || '').slice(0, 260)}${(hero.resumo || '').length > 260 ? '…' : ''}</p>
+        <div class="metadados">
+          <span class="fonte">${hero.fonte}</span>
+          <span>${dataFmt(hero)}</span>
+          <span>${tempoLeitura(hero)}</span>
+          <a class="btn-zap" href="${linkZap(hero)}" target="_blank" rel="noopener">Compartilhar ▸</a>
+        </div>
+      </div>
+    </article>`;
+
+  grade.innerHTML = resto.slice(0, 9).map(n => `
+    <article class="cartao">
+      <div class="thumb" ${n.imagem ? `style="background-image:url('${n.imagem}')"` : ''}>
+        ${n.imagem ? '' : '<div class="sem-img">⚙</div>'}
+      </div>
+      <div class="corpo">
+        <div class="chapeu" style="color:${corDe(chapeuDe(n))}">${chapeuDe(n)}</div>
+        <h3><a href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a></h3>
+        <p>${(n.resumo || '').slice(0, 130)}${(n.resumo || '').length > 130 ? '…' : ''}</p>
+        <div class="metadados">
+          <span class="fonte">${n.fonte}</span>
+          <span>${dataFmt(n)}</span>
+          <a class="btn-zap" href="${linkZap(n)}" target="_blank" rel="noopener">▸</a>
+        </div>
+      </div>
+    </article>`).join('');
+
+  renderSecoes();
+
+  const rankeadas = [...NOTICIAS].sort((a, b) => leiturasDe(b) - leiturasDe(a)).slice(0, 6);
+  document.getElementById('mais-lidas').innerHTML = rankeadas.map((n, i) => `
+    <li>
+      <span class="num">${i + 1}</span>
+      <div class="conteudo">
+        <a href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a>
+        <span class="leituras">👁 ${formatarLeituras(leiturasDe(n))}</span>
+      </div>
+    </li>`).join('');
+
+  const itens = NOTICIAS.slice(0, 8).map(n => `<span><b>›</b>${n.titulo}</span>`).join('');
+  document.getElementById('fita-ticker').innerHTML = itens + itens;
+}
+
+function filtrarEditoria(ed) {
+  EDITORIA = ed;
+  document.querySelectorAll('#editorias button').forEach(b =>
+    b.classList.toggle('ativa', b.dataset.ed === ed));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+function montarEditorias() {
+  const nav = document.getElementById('editorias');
+  const nomes = Object.keys(CATEGORIAS);
+  nav.innerHTML = '<button class="ativa" data-ed="todas">Últimas</button>' +
+    nomes.map(n => `<button data-ed="${n}">${n}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => filtrarEditoria(b.dataset.ed)));
+}
+
+document.querySelectorAll('[data-ed-link]').forEach(a =>
+  a.addEventListener('click', () => filtrarEditoria(a.dataset.edLink)));
+
+document.getElementById('campo-busca').addEventListener('input', e => {
+  BUSCA = e.target.value; render();
+});
+
+async function carregar() {
+  try {
+    const r = await fetch('/api/todas-noticias');
+    const d = await r.json();
+    NOTICIAS = d.noticias;
+    CATEGORIAS = d.categorias || {};
+    montarEditorias();
+    render();
+  } catch (e) {
+    document.getElementById('grade-noticias').innerHTML =
+      '<div class="carregando">Erro ao carregar: ' + e + '</div>';
+  }
+}
+carregar();
+</script>
+</body>
+</html>

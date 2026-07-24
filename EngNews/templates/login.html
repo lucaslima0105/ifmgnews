@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar — IFMG News</title>
+<link rel="icon" type="image/png" href="/static/favicon-192.png">
+<style>
+  :root {
+    --red: #2fa241; --red-dark: #1f7a2f; --ink: #141414; --navy: #16222e;
+    --steel: #2c3947; --gray: #6e6e73; --line: #e3e3e3; --paper: #f6f5f3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(160deg, #16221a 0%, #0d1610 100%);
+    color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .caixa { width: 100%; max-width: 400px; }
+  .logo { display: flex; gap: 16px; align-items: center; justify-content: center; margin-bottom: 26px; text-decoration: none; }
+  .logo img { height: 108px; background: #fff; padding: 10px 14px; }
+  .logo .rotulo { font-family: Georgia, serif; color: #fff; font-weight: 700; font-size: 1.8rem; }
+  .logo .rotulo span { color: #6bd47f; }
+
+  .card { background: #fff; border-top: 5px solid var(--red); padding: 32px 30px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .card h1 { font-size: 1.25rem; margin-bottom: 4px; }
+  .card .sub { color: var(--gray); font-size: .84rem; margin-bottom: 20px; }
+  label { display: block; font-size: .82rem; font-weight: 600; color: var(--steel); margin: 14px 0 5px; }
+  input {
+    width: 100%; border: 1px solid #c9c9c9; padding: 12px 13px; font-size: .95rem; font-family: inherit;
+  }
+  input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(187,25,25,.12); }
+  button {
+    width: 100%; background: var(--red); color: #fff; border: none; padding: 14px;
+    font-size: .98rem; font-weight: 800; cursor: pointer; margin-top: 20px; font-family: inherit;
+    transition: background .15s;
+  }
+  button:hover { background: var(--red-dark); }
+  button:disabled { opacity: .5; }
+  .erro { display: none; background: #fbeaea; color: var(--red); border-left: 4px solid var(--red); padding: 11px 14px; font-size: .85rem; margin-top: 14px; }
+  .erro.visivel { display: block; }
+  .rodape { text-align: center; margin-top: 18px; }
+  .rodape a { color: #9fb2c3; font-size: .8rem; text-decoration: none; }
+  .rodape a:hover { color: #fff; }
+  .dica-padrao { margin-top: 16px; background: #f4f6f8; border-left: 4px solid var(--navy); padding: 10px 14px; font-size: .76rem; color: var(--steel); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <a class="logo" href="/">
+    <img src="/static/logoifmg.png" alt="IFMG">
+    <span class="rotulo">IFMG <span>News</span></span>
+  </a>
+
+  <div class="card">
+    <h1>Área do administrador</h1>
+    <div class="sub">Acesse o painel de controle do jornal.</div>
+
+    <label>E-mail</label>
+    <input type="email" id="email" placeholder="admin@engnews.com" autocomplete="username">
+
+    <label>Senha</label>
+    <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter')entrar()">
+
+    <button id="btn" onclick="entrar()">ENTRAR</button>
+    <div class="erro" id="erro"></div>
+
+    <div class="dica-padrao">
+      <b>Acesso padrão (projeto acadêmico):</b><br>
+      admin@engnews.com · senha <b>admin123</b>
+    </div>
+  </div>
+
+  <div class="rodape"><a href="/">← Voltar ao jornal</a></div>
+</div>
+
+<script>
+async function entrar() {
+  const btn = document.getElementById('btn');
+  const erro = document.getElementById('erro');
+  erro.className = 'erro';
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  try {
+    const r = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('email').value,
+        senha: document.getElementById('senha').value,
+      }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      const p = new URLSearchParams(location.search).get('proximo');
+      location.href = p || '/painel';
+      return;
+    }
+    erro.textContent = d.erro || 'Falha no login.';
+    erro.className = 'erro visivel';
+  } catch (e) {
+    erro.textContent = 'Erro: ' + e;
+    erro.className = 'erro visivel';
+  }
+  btn.disabled = false; btn.textContent = 'ENTRAR';
+}
+</script>
+</body>
+</html>

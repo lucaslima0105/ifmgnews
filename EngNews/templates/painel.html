@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFMG News — Painel Administrativo</title>
+<link rel="icon" type="image/png" href="/static/favicon-192.png">
+<style>
+  /* ==========================================================
+     Identidade IFMG News
+     - Verde IFMG: #2fa241  (hover #1f7a2f) · Vermelho de destaque: #c8191e
+     - Masthead branco com logo oficial, tipografia condensada e forte
+     ========================================================== */
+  :root {
+    --bbc-red: #2fa241;
+    --bbc-red-escuro: #1f7a2f;
+    --bbc-preto: #141414;
+    --bbc-grafite: #3a3a3a;
+    --bbc-cinza: #6e6e73;
+    --bbc-linha: #e3e3e3;
+    --bbc-fundo: #f6f6f6;
+    --bbc-branco: #ffffff;
+    --bbc-ao-vivo: #c00;
+    --ok: #1f7a33;
+    --sombra: 0 1px 3px rgba(0,0,0,.08), 0 4px 14px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bbc-fundo); color: var(--bbc-preto);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead {
+    background: var(--bbc-branco);
+    border-bottom: 1px solid var(--bbc-linha);
+    padding: 14px 0;
+  }
+  .masthead-inner {
+    max-width: 1060px; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo-blocos { display: flex; gap: 16px; align-items: center; text-decoration: none; }
+  .logo-blocos img { height: 100px; }
+  .logo-blocos .rotulo {
+    font-family: Georgia, serif; color: var(--bbc-preto); font-weight: 700; font-size: 1.6rem;
+    letter-spacing: -.2px;
+  }
+  .logo-blocos .rotulo span { color: var(--bbc-red); }
+  .masthead .data {
+    color: var(--bbc-cinza); font-size: .8rem; text-align: right; line-height: 1.4;
+  }
+  .masthead .data strong { color: var(--bbc-preto); font-weight: 600; display: block; }
+  .masthead .data a { color: var(--bbc-red) !important; font-weight: 600; }
+
+  /* ---------- Faixa vermelha de navegação ---------- */
+  .faixa {
+    background: var(--bbc-red);
+    position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  }
+  .faixa-inner { max-width: 1060px; margin: 0 auto; padding: 0 12px; display: flex; }
+  .faixa button {
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,.85); font-size: .95rem; font-weight: 600;
+    padding: 15px 20px; position: relative; transition: background .15s;
+    font-family: inherit;
+  }
+  .faixa button:hover { background: var(--bbc-red-escuro); color: #fff; }
+  .faixa button.ativa { background: var(--bbc-red-escuro); color: #fff; }
+  .faixa button.ativa::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 4px; background: #fff;
+  }
+
+  main { max-width: 1060px; margin: 0 auto; padding: 26px 20px 70px; }
+  .aba { display: none; }
+  .aba.visivel { display: block; animation: surgir .25s ease; }
+  @keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+  /* ---------- Cabeçalho de seção (estilo BBC) ---------- */
+  .secao-titulo {
+    display: flex; align-items: center; gap: 12px; margin: 6px 0 18px;
+  }
+  .secao-titulo::before {
+    content: ""; width: 6px; height: 26px; background: var(--bbc-red);
+  }
+  .secao-titulo h2 {
+    font-size: 1.45rem; font-weight: 800; letter-spacing: -.3px;
+  }
+  .secao-titulo small { color: var(--bbc-cinza); font-size: .82rem; margin-left: auto; }
+
+  /* ---------- Notícias: capa de jornal (hero + grade) ---------- */
+  .hero-noticia {
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 0;
+    background: var(--bbc-branco); border: 1px solid var(--bbc-linha); border-top: 4px solid var(--bbc-red);
+    overflow: hidden; margin-bottom: 20px; transition: box-shadow .18s;
+  }
+  .hero-noticia:hover { box-shadow: var(--sombra); }
+  @media (max-width: 760px) { .hero-noticia { grid-template-columns: 1fr; } }
+  .hero-noticia .img { min-height: 260px; background: var(--bbc-preto) center/cover no-repeat; position: relative; }
+  .hero-noticia .img .sem-img {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 3.6rem; color: #46586a;
+    background: linear-gradient(135deg, #16222e 0%, #2c3947 100%);
+  }
+  .hero-noticia .corpo { padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+  .hero-noticia h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; line-height: 1.25; letter-spacing: -.3px; }
+  .hero-noticia h2 a { color: var(--bbc-preto); text-decoration: none; }
+  .hero-noticia h2 a:hover { text-decoration: underline; text-decoration-color: var(--bbc-red); text-underline-offset: 4px; }
+  .hero-noticia p { color: var(--bbc-grafite); font-size: .92rem; line-height: 1.6; }
+
+  .grade-noticias { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grade-noticias { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grade-noticias { grid-template-columns: 1fr; } }
+
+  .cartao-noticia {
+    background: var(--bbc-branco); border: 1px solid var(--bbc-linha);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: box-shadow .18s, transform .18s;
+  }
+  .cartao-noticia:hover { box-shadow: var(--sombra); transform: translateY(-2px); }
+  .cartao-noticia .thumb { height: 140px; background: var(--bbc-preto) center/cover no-repeat; position: relative; }
+  .cartao-noticia .thumb .sem-img {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: #46586a; background: linear-gradient(135deg, #16222e, #2c3947);
+  }
+  .cartao-noticia .corpo { padding: 15px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .cartao-noticia h3 { font-family: Georgia, serif; font-size: .98rem; line-height: 1.3; }
+  .cartao-noticia h3 a { color: var(--bbc-preto); text-decoration: none; }
+  .cartao-noticia h3 a:hover { text-decoration: underline; text-decoration-color: var(--bbc-red); text-underline-offset: 3px; }
+  .cartao-noticia p { color: var(--bbc-grafite); font-size: .82rem; line-height: 1.5; }
+
+  .chapeu {
+    color: var(--bbc-red); font-size: .72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .12em;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chapeu.destaque::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--bbc-ao-vivo); animation: pulso 1.6s infinite;
+  }
+  @keyframes pulso { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  .rodape-noticia {
+    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--bbc-linha);
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    font-size: .74rem; color: var(--bbc-cinza);
+  }
+  .rodape-noticia .fonte { font-weight: 700; color: var(--bbc-red); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ---------- Barra de ações da aba notícias ---------- */
+  .barra-acoes {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+    background: var(--bbc-branco); border: 1px solid var(--bbc-linha);
+    padding: 12px 16px;
+  }
+  .barra-acoes small { color: var(--bbc-cinza); font-size: .82rem; }
+
+  /* ---------- Cards / formulários ---------- */
+  .card {
+    background: var(--bbc-branco); border: 1px solid var(--bbc-linha);
+    padding: 22px; margin-bottom: 18px;
+  }
+  .card h3.sub {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--bbc-red); margin: 18px 0 6px; font-weight: 800;
+  }
+  label { display: block; font-size: .82rem; color: var(--bbc-grafite); font-weight: 600; margin: 14px 0 5px; }
+  input[type=text], input[type=number], input[type=time], input[type=password], textarea, select {
+    width: 100%; background: #fff; color: var(--bbc-preto);
+    border: 1px solid #c9c9c9; padding: 10px 12px; font-size: .9rem;
+    font-family: inherit; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus {
+    outline: none; border-color: var(--bbc-red);
+    box-shadow: 0 0 0 3px rgba(187,25,25,.12);
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .linha { grid-template-columns: 1fr; } }
+
+  button.acao {
+    background: var(--bbc-red); color: #fff; border: none;
+    padding: 12px 26px; font-size: .92rem; font-weight: 700; cursor: pointer;
+    margin-top: 16px; margin-right: 8px; font-family: inherit;
+    transition: background .15s, transform .1s;
+  }
+  button.acao:hover { background: var(--bbc-red-escuro); }
+  button.acao:active { transform: scale(.98); }
+  button.acao.contorno {
+    background: #fff; color: var(--bbc-preto); border: 1.5px solid var(--bbc-preto);
+  }
+  button.acao.contorno:hover { background: var(--bbc-preto); color: #fff; }
+  button.acao:disabled { opacity: .5; cursor: wait; }
+
+  .feed-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
+  .feed-item input[type=text] { flex: 1; min-width: 140px; }
+  .feed-item .rem {
+    background: none; border: none; color: var(--bbc-red); font-size: 1.15rem;
+    cursor: pointer; padding: 4px 8px;
+  }
+  .feed-item .rem:hover { background: #fbeaea; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--bbc-cinza); white-space: nowrap; font-weight: 600; }
+  .check input { accent-color: var(--bbc-red); width: 16px; height: 16px; }
+
+  .status { padding: 12px 16px; margin-top: 14px; font-size: .88rem; display: none; border-left: 4px solid transparent; }
+  .status.ok { display: block; background: #eaf5ec; color: var(--ok); border-left-color: var(--ok); }
+  .status.erro { display: block; background: #fbeaea; color: var(--bbc-red); border-left-color: var(--bbc-red); }
+
+  /* ---------- Prévia da mensagem (balão WhatsApp) ---------- */
+  .card-previa { background: #e5ddd5; border: 1px solid var(--bbc-linha); padding: 26px; margin-top: 20px; }
+  .card-previa .titulo-previa {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .12em;
+    font-weight: 800; color: var(--bbc-grafite); margin-bottom: 14px;
+  }
+  pre.previa {
+    background: #fff; border-radius: 8px; border-top-left-radius: 0;
+    box-shadow: 0 1px 1px rgba(0,0,0,.12);
+    padding: 18px; white-space: pre-wrap; font-size: .85rem; line-height: 1.6;
+    font-family: inherit; color: #111; max-width: 640px;
+  }
+
+  .carregando { text-align: center; color: var(--bbc-cinza); padding: 44px 0; font-size: .9rem; }
+  .carregando::before {
+    content: ""; display: block; width: 34px; height: 34px; margin: 0 auto 12px;
+    border: 3px solid var(--bbc-linha); border-top-color: var(--bbc-red);
+    border-radius: 50%; animation: girar .8s linear infinite;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  /* ---------- Tabelas (assinantes / histórico) ---------- */
+  table.tabela { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .tabela th {
+    text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--bbc-preto);
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--bbc-grafite);
+  }
+  .tabela td { padding: 11px 12px; border-bottom: 1px solid var(--bbc-linha); }
+  .tabela tr:hover td { background: #fafafa; }
+  .selo-status { font-size: .72rem; font-weight: 800; padding: 3px 10px; text-transform: uppercase; letter-spacing: .05em; }
+  .selo-status.ativo { background: #eaf5ec; color: var(--ok); }
+  .selo-status.pausado { background: #fff8e6; color: #9a7b00; }
+  .mini {
+    background: none; border: 1px solid #c9c9c9; padding: 4px 10px; font-size: .74rem;
+    cursor: pointer; font-family: inherit; margin-right: 4px;
+  }
+  .mini:hover { border-color: var(--bbc-preto); }
+  .mini.vermelho { color: var(--bbc-red); border-color: var(--bbc-red); }
+  .mini.vermelho:hover { background: var(--bbc-red); color: #fff; }
+
+  .interruptor { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .interruptor input { width: 20px; height: 20px; accent-color: var(--bbc-red); }
+  .nota {
+    background: #fff8e6; border-left: 4px solid #e8b100; padding: 12px 16px;
+    font-size: .82rem; color: #6b5300; margin-top: 14px; line-height: 1.5;
+  }
+
+  /* ---------- Rodapé ---------- */
+  footer {
+    background: var(--bbc-preto); color: #b3b3b3; font-size: .78rem;
+    padding: 22px 20px; text-align: center; margin-top: 30px;
+  }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Masthead branco com logo oficial do IFMG -->
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="logo-blocos" href="/">
+      <img src="/static/logoifmg.png" alt="IFMG">
+      <span class="rotulo">IFMG <span>News</span> · Painel</span>
+    </a>
+    <div class="data">
+      <strong id="data-hoje"></strong>
+      {{ usuario.nome }} · <a href="/">ver jornal</a> · <a href="/logout">sair</a>
+    </div>
+  </div>
+</div>
+
+<!-- Faixa vermelha de navegação -->
+<nav class="faixa">
+  <div class="faixa-inner">
+    <button class="ativa" data-aba="noticias" onclick="trocarAba('noticias')">Notícias</button>
+    <button data-aba="administracao" onclick="trocarAba('administracao')">Administração</button>
+    <button data-aba="assinantes" onclick="trocarAba('assinantes')">Assinantes</button>
+    <button data-aba="historico" onclick="trocarAba('historico')">Histórico</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ ABA NOTÍCIAS ============ -->
+  <section id="aba-noticias" class="aba visivel">
+    <div class="secao-titulo">
+      <h2>Principais notícias</h2>
+      <small id="info-coleta">Carregando…</small>
+    </div>
+
+    <div class="barra-acoes">
+      <small>Seleção automática das fontes de engenharia configuradas.</small>
+      <button class="acao" style="margin:0" onclick="carregarNoticias(true)">Atualizar agora</button>
+    </div>
+
+    <div id="lista-noticias" class="carregando">Coletando notícias das fontes…</div>
+  </section>
+
+  <!-- ============ ABA ADMINISTRAÇÃO ============ -->
+  <section id="aba-administracao" class="aba">
+    <div class="secao-titulo"><h2>Administração</h2></div>
+
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Prévia e envio do boletim</h3>
+      <p style="color:var(--bbc-cinza);font-size:.86rem;line-height:1.5">
+        A prévia é gerada automaticamente a partir das notícias selecionadas — edite o texto à vontade
+        antes de enviar. O envio vai para o número principal + todos os assinantes ativos.
+      </p>
+      <label>Mensagem (editável)</label>
+      <textarea id="previa-editavel" style="min-height:230px;font-family:inherit"></textarea>
+      <button class="acao contorno" onclick="gerarPreviaAutomatica()">🔄 Gerar prévia automática</button>
+      <button class="acao" id="btn-enviar" onclick="enviarPersonalizado()">📤 Enviar esta mensagem agora</button>
+      <button class="acao contorno" id="btn-teste" onclick="testarWhatsapp()">🔌 Testar conexão WhatsApp</button>
+      <div id="status-envio" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Envio automático diário</h3>
+      <div class="interruptor">
+        <input type="checkbox" id="envio-ativo">
+        <label style="margin:0">Ativar envio automático todos os dias</label>
+      </div>
+      <label>Horário do envio</label>
+      <input type="time" id="envio-horario" style="max-width:180px">
+      <div class="nota">
+        O envio automático usa a prévia gerada na hora (não a edição manual) e depende do painel
+        estar aberto (<code>python app.py</code> rodando). Para envio 100% na nuvem sem PC ligado,
+        use o GitHub Actions incluído no projeto.
+      </div>
+      <button class="acao" onclick="salvarAgendamento()">Salvar agendamento</button>
+      <div id="status-agendamento" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Fontes RSS</h3>
+      <p style="color:var(--bbc-cinza);font-size:.84rem;line-height:1.5">“Focado” = portal 100% de engenharia (todas as notícias entram). Sem o foco, o portal passa pelo filtro de palavras-chave.</p>
+      <div id="lista-feeds" style="margin-top:14px"></div>
+      <button class="acao contorno" onclick="adicionarFeed()">+ Adicionar fonte</button>
+    </div>
+
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Filtro de engenharia</h3>
+      <label>Palavras-chave (separadas por vírgula)</label>
+      <textarea id="cfg-palavras"></textarea>
+      <label>Palavras bloqueadas — notícias com estes termos são descartadas (jogos, cupons, gadgets…)</label>
+      <textarea id="cfg-bloqueadas"></textarea>
+      <div class="linha">
+        <div>
+          <label>Máx. de notícias por envio</label>
+          <input type="number" id="cfg-max" min="1" max="20">
+        </div>
+        <div>
+          <label>Janela de recência (horas)</label>
+          <input type="number" id="cfg-janela" min="1" max="168">
+        </div>
+      </div>
+      <label>Termos de busca nas APIs (GNews/NewsData)</label>
+      <input type="text" id="cfg-termos">
+    </div>
+
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Credenciais — WhatsApp (uazapi)</h3>
+      <div class="linha">
+        <div>
+          <label>URL da instância</label>
+          <input type="text" id="cred-uazapi-url" placeholder="https://free.uazapi.com">
+        </div>
+        <div>
+          <label>Token da instância</label>
+          <input type="password" id="cred-uazapi-token" placeholder="token do painel uazapi">
+        </div>
+      </div>
+      <label>Número de destino principal (DDI+DDD, ex: 5511999999999)</label>
+      <input type="text" id="cred-destino" placeholder="5511999999999">
+
+      <h3 class="sub">APIs de notícia (opcionais)</h3>
+      <div class="linha">
+        <div>
+          <label>GNews API key</label>
+          <input type="password" id="cred-gnews" placeholder="deixe vazio p/ usar só RSS">
+        </div>
+        <div>
+          <label>NewsData.io API key</label>
+          <input type="password" id="cred-newsdata" placeholder="deixe vazio p/ usar só RSS">
+        </div>
+      </div>
+    </div>
+
+    <button class="acao" onclick="salvarConfig()">💾 Salvar configurações</button>
+    <div id="status-config" class="status"></div>
+  </section>
+
+  <!-- ============ ABA ASSINANTES ============ -->
+  <section id="aba-assinantes" class="aba">
+    <div class="secao-titulo">
+      <h2>Assinantes</h2>
+      <small id="resumo-assinantes"></small>
+    </div>
+
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Cadastrar novo assinante</h3>
+      <div class="linha">
+        <div>
+          <label>Nome completo</label>
+          <input type="text" id="novo-nome" placeholder="Nome do assinante">
+        </div>
+        <div>
+          <label>WhatsApp (DDI+DDD, ex: 5511999999999)</label>
+          <input type="text" id="novo-zap" placeholder="5511999999999">
+        </div>
+      </div>
+      <div class="linha">
+        <div>
+          <label>E-mail (opcional)</label>
+          <input type="text" id="novo-email" placeholder="email@exemplo.com">
+        </div>
+        <div>
+          <label>Forma de cadastro</label>
+          <select id="novo-forma">
+            <option value="manual">Cadastro manual (admin)</option>
+            <option value="cortesia">Cortesia / gratuito</option>
+            <option value="pix">Pago — PIX</option>
+            <option value="cartao">Pago — Cartão</option>
+          </select>
+        </div>
+      </div>
+      <button class="acao" onclick="cadastrarAssinante()">+ Cadastrar assinante</button>
+      <div id="status-novo-assinante" class="status"></div>
+    </div>
+
+    <div class="card">
+      <table class="tabela" id="tab-assinantes">
+        <thead>
+          <tr><th>Nome</th><th>WhatsApp</th><th>Plano</th><th>Pagamento</th><th>Status</th><th>Desde</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="vazio-assinantes" style="display:none;color:var(--bbc-cinza);font-size:.88rem;padding:16px 0">
+        Nenhum assinante ainda. Divulgue a página <a href="/assinar" target="_blank">/assinar</a> 😉
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABA HISTÓRICO ============ -->
+  <section id="aba-historico" class="aba">
+    <div class="secao-titulo"><h2>Histórico de envios</h2></div>
+    <div class="card">
+      <table class="tabela" id="tab-historico">
+        <thead>
+          <tr><th>Data</th><th>Notícias</th><th>Destinos</th><th>Entregues</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="vazio-historico" style="display:none;color:var(--bbc-cinza);font-size:.88rem;padding:16px 0">
+        Nenhum boletim enviado ainda.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <b>IFMG NEWS</b> · Projeto acadêmico do Instituto Federal de Minas Gerais ·
+  Coleta automática de fontes RSS e APIs de notícia · Envio via WhatsApp
+</footer>
+
+<script>
+let CFG = null;
+let ULTIMA_PREVIA = '';
+
+// data no masthead
+document.getElementById('data-hoje').textContent =
+  new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// ------------------- navegação -------------------
+function trocarAba(nome) {
+  document.querySelectorAll('.aba').forEach(a => a.classList.remove('visivel'));
+  document.getElementById('aba-' + nome).classList.add('visivel');
+  document.querySelectorAll('.faixa button').forEach(b =>
+    b.classList.toggle('ativa', b.dataset.aba === nome));
+}
+
+// ------------------- notícias (capa de jornal) -------------------
+function tempoLeitura(n) {
+  const palavras = ((n.titulo || '') + ' ' + (n.resumo || '')).split(/\s+/).length;
+  return Math.max(1, Math.round(palavras / 40)) + ' min de leitura';
+}
+
+function cartaoNoticia(n) {
+  const data = n.publicado
+    ? new Date(n.publicado).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  return `
+    <article class="cartao-noticia">
+      <div class="thumb" ${n.imagem ? `style="background-image:url('${n.imagem}')"` : ''}>
+        ${n.imagem ? '' : '<div class="sem-img">⚙</div>'}
+      </div>
+      <div class="corpo">
+        <div class="chapeu">${n.fonte}</div>
+        <h3><a href="${n.link}" target="_blank" rel="noopener">${n.titulo}</a></h3>
+        <p>${n.resumo ? n.resumo.slice(0, 110) + (n.resumo.length > 110 ? '…' : '') : ''}</p>
+        <div class="rodape-noticia">${data ? `<span>${data}</span>` : ''}</div>
+      </div>
+    </article>`;
+}
+
+function renderNoticias(lista) {
+  const area = document.getElementById('lista-noticias');
+  if (!lista.length) {
+    area.className = 'carregando';
+    area.textContent = 'Nenhuma notícia de engenharia encontrada agora.';
+    return;
+  }
+  const [hero, ...resto] = lista;
+  const dataHero = hero.publicado
+    ? new Date(hero.publicado).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  area.className = '';
+  area.innerHTML = `
+    <article class="hero-noticia">
+      <div class="img" ${hero.imagem ? `style="background-image:url('${hero.imagem}')"` : ''}>
+        ${hero.imagem ? '' : '<div class="sem-img">⚙</div>'}
+      </div>
+      <div class="corpo">
+        <div class="chapeu destaque">${hero.fonte} · Destaque</div>
+        <h2><a href="${hero.link}" target="_blank" rel="noopener">${hero.titulo}</a></h2>
+        <p>${hero.resumo ? hero.resumo.slice(0, 280) + (hero.resumo.length > 280 ? '…' : '') : ''}</p>
+        <div class="rodape-noticia">
+          <span class="fonte">${hero.fonte}</span>
+          ${dataHero ? `<span>${dataHero}</span>` : ''}
+          <span>${tempoLeitura(hero)}</span>
+        </div>
+      </div>
+    </article>
+    <div class="grade-noticias">${resto.map(cartaoNoticia).join('')}</div>`;
+}
+
+async function carregarNoticias(forcar = false) {
+  const lista = document.getElementById('lista-noticias');
+  lista.className = 'carregando';
+  lista.textContent = 'Coletando notícias das fontes…';
+  try {
+    const r = await fetch('/api/noticias' + (forcar ? '?forcar=1' : ''));
+    const d = await r.json();
+    document.getElementById('info-coleta').textContent =
+      `Atualizado ${d.atualizado_em} · ${d.total_bruto} analisadas · ${d.selecionadas.length} selecionadas`;
+    ULTIMA_PREVIA = d.previa_mensagem || '';
+    renderNoticias(d.selecionadas);
+  } catch (e) {
+    lista.className = 'carregando';
+    lista.textContent = 'Erro ao coletar notícias: ' + e;
+  }
+}
+
+// ------------------- configurações -------------------
+async function carregarConfig() {
+  const r = await fetch('/api/config');
+  CFG = await r.json();
+
+  renderFeeds();
+  document.getElementById('cfg-palavras').value = CFG.palavras_chave.join(', ');
+  document.getElementById('cfg-bloqueadas').value = (CFG.palavras_bloqueadas || []).join(', ');
+  document.getElementById('cfg-max').value = CFG.max_noticias;
+  document.getElementById('cfg-janela').value = CFG.janela_horas;
+  document.getElementById('cfg-termos').value = CFG.termos_busca_api;
+
+  const c = CFG.credenciais;
+  document.getElementById('cred-uazapi-url').value = c.uazapi_url || '';
+  document.getElementById('cred-uazapi-token').value = c.uazapi_token || '';
+  document.getElementById('cred-destino').value = c.whats_destino || '';
+  document.getElementById('cred-gnews').value = c.gnews_apikey || '';
+  document.getElementById('cred-newsdata').value = c.newsdata_apikey || '';
+
+  document.getElementById('envio-ativo').checked = CFG.envio.ativo;
+  document.getElementById('envio-horario').value = CFG.envio.horario;
+}
+
+function renderFeeds() {
+  const div = document.getElementById('lista-feeds');
+  div.innerHTML = CFG.feeds_rss.map((f, i) => `
+    <div class="feed-item">
+      <input type="text" value="${f.nome || ''}" placeholder="Nome" style="max-width:180px"
+             onchange="CFG.feeds_rss[${i}].nome = this.value">
+      <input type="text" value="${f.url}" placeholder="https://site.com/feed/"
+             onchange="CFG.feeds_rss[${i}].url = this.value">
+      <label class="check">
+        <input type="checkbox" ${f.focado ? 'checked' : ''}
+               onchange="CFG.feeds_rss[${i}].focado = this.checked"> focado
+      </label>
+      <button class="rem" title="Remover" onclick="CFG.feeds_rss.splice(${i},1); renderFeeds()">✕</button>
+    </div>`).join('');
+}
+
+function adicionarFeed() {
+  CFG.feeds_rss.push({ nome: '', url: '', focado: false });
+  renderFeeds();
+}
+
+function mostrarStatus(id, ok, texto) {
+  const el = document.getElementById(id);
+  el.className = 'status ' + (ok ? 'ok' : 'erro');
+  el.textContent = texto;
+  setTimeout(() => { el.className = 'status'; }, 6000);
+}
+
+async function salvarConfig() {
+  const corpo = {
+    feeds_rss: CFG.feeds_rss.filter(f => f.url.trim()),
+    palavras_chave: document.getElementById('cfg-palavras').value
+      .split(',').map(s => s.trim()).filter(Boolean),
+    palavras_bloqueadas: document.getElementById('cfg-bloqueadas').value
+      .split(',').map(s => s.trim()).filter(Boolean),
+    max_noticias: parseInt(document.getElementById('cfg-max').value) || 6,
+    janela_horas: parseInt(document.getElementById('cfg-janela').value) || 72,
+    termos_busca_api: document.getElementById('cfg-termos').value,
+    credenciais: {
+      uazapi_url: document.getElementById('cred-uazapi-url').value.trim(),
+      uazapi_token: document.getElementById('cred-uazapi-token').value.trim(),
+      whats_destino: document.getElementById('cred-destino').value.trim(),
+      gnews_apikey: document.getElementById('cred-gnews').value.trim(),
+      newsdata_apikey: document.getElementById('cred-newsdata').value.trim(),
+    },
+  };
+  try {
+    const r = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+    const d = await r.json();
+    mostrarStatus('status-config', d.ok, d.ok ? 'Configurações salvas com sucesso.' : 'Erro: ' + d.erro);
+    if (d.ok) carregarNoticias(true);
+  } catch (e) {
+    mostrarStatus('status-config', false, 'Erro: ' + e);
+  }
+}
+
+// ------------------- envio (prévia editável) -------------------
+async function gerarPreviaAutomatica() {
+  try {
+    const r = await fetch('/api/noticias?forcar=1');
+    const d = await r.json();
+    ULTIMA_PREVIA = d.previa_mensagem || '';
+    document.getElementById('previa-editavel').value = ULTIMA_PREVIA;
+    mostrarStatus('status-envio', true, `Prévia gerada com ${d.selecionadas.length} notícias.`);
+  } catch (e) {
+    mostrarStatus('status-envio', false, 'Erro ao gerar prévia: ' + e);
+  }
+}
+
+async function enviarPersonalizado() {
+  const texto = document.getElementById('previa-editavel').value.trim();
+  if (!texto) {
+    mostrarStatus('status-envio', false, 'A mensagem está vazia. Gere uma prévia ou escreva o texto.');
+    return;
+  }
+  const btn = document.getElementById('btn-enviar');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch('/api/enviar-personalizado', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mensagem: texto }),
+    });
+    const d = await r.json();
+    mostrarStatus('status-envio', d.ok,
+      d.ok ? `Enviado para ${d.enviados}/${d.destinos} destino(s).` : 'Erro: ' + d.erro);
+    if (d.ok) carregarHistorico();
+  } catch (e) {
+    mostrarStatus('status-envio', false, 'Erro: ' + e);
+  }
+  btn.disabled = false; btn.textContent = '📤 Enviar esta mensagem agora';
+}
+
+async function testarWhatsapp() {
+  const btn = document.getElementById('btn-teste');
+  btn.disabled = true; btn.textContent = 'Testando…';
+  try {
+    const r = await fetch('/api/testar-whatsapp', { method: 'POST' });
+    const d = await r.json();
+    mostrarStatus('status-envio', d.ok,
+      d.ok ? 'Mensagem de teste enviada. Confira o WhatsApp.' : 'Erro: ' + d.erro);
+  } catch (e) {
+    mostrarStatus('status-envio', false, 'Erro: ' + e);
+  }
+  btn.disabled = false; btn.textContent = 'Testar conexão WhatsApp';
+}
+
+async function salvarAgendamento() {
+  const corpo = {
+    envio: {
+      ativo: document.getElementById('envio-ativo').checked,
+      horario: document.getElementById('envio-horario').value || '08:00',
+    },
+  };
+  try {
+    const r = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+    const d = await r.json();
+    mostrarStatus('status-agendamento', d.ok,
+      d.ok ? 'Agendamento salvo.' : 'Erro: ' + d.erro);
+  } catch (e) {
+    mostrarStatus('status-agendamento', false, 'Erro: ' + e);
+  }
+}
+
+// ------------------- assinantes -------------------
+async function carregarAssinantes() {
+  const r = await fetch('/api/assinantes');
+  const lista = await r.json();
+  const corpo = document.querySelector('#tab-assinantes tbody');
+  const vazio = document.getElementById('vazio-assinantes');
+  const ativos = lista.filter(a => a.status === 'ativo').length;
+  document.getElementById('resumo-assinantes').textContent =
+    `${lista.length} assinantes · ${ativos} ativos · receita estimada R$ ${(ativos * 19.9).toFixed(2).replace('.', ',')}/mês`;
+
+  if (!lista.length) {
+    corpo.innerHTML = ''; vazio.style.display = 'block'; return;
+  }
+  vazio.style.display = 'none';
+  corpo.innerHTML = lista.map(a => `
+    <tr>
+      <td><b>${a.nome}</b>${a.email ? `<br><small style="color:var(--bbc-cinza)">${a.email}</small>` : ''}</td>
+      <td>${a.whatsapp}</td>
+      <td>R$ ${a.valor.toFixed(2).replace('.', ',')}/mês</td>
+      <td>${a.forma_pagamento || '—'}</td>
+      <td><span class="selo-status ${a.status}">${a.status}</span></td>
+      <td>${a.criado_em.slice(0, 10).split('-').reverse().join('/')}</td>
+      <td style="white-space:nowrap">
+        <button class="mini" onclick="mudarStatus(${a.id}, '${a.status === 'ativo' ? 'pausado' : 'ativo'}')">
+          ${a.status === 'ativo' ? 'Pausar' : 'Reativar'}</button>
+        <button class="mini vermelho" onclick="removerAssinante(${a.id}, '${a.nome.replace(/'/g, '')}')">Remover</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function mudarStatus(id, status) {
+  await fetch('/api/assinantes/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  carregarAssinantes();
+}
+
+async function removerAssinante(id, nome) {
+  if (!confirm(`Remover a assinatura de ${nome}?`)) return;
+  await fetch('/api/assinantes/' + id, { method: 'DELETE' });
+  carregarAssinantes();
+}
+
+async function cadastrarAssinante() {
+  const nome = document.getElementById('novo-nome').value.trim();
+  const zap = document.getElementById('novo-zap').value.replace(/\D/g, '');
+  const email = document.getElementById('novo-email').value.trim();
+  const forma = document.getElementById('novo-forma').value;
+
+  if (nome.length < 2) return mostrarStatus('status-novo-assinante', false, 'Informe o nome.');
+  if (zap.length < 12) return mostrarStatus('status-novo-assinante', false, 'WhatsApp inválido (use DDI+DDD, ex: 5511999999999).');
+
+  try {
+    const r = await fetch('/api/assinar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, whatsapp: zap, email, forma_pagamento: forma }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      mostrarStatus('status-novo-assinante', true,
+        'Assinante cadastrado com sucesso!' + (d.boas_vindas ? ' Mensagem de boas-vindas enviada.' : ' (boas-vindas não enviada — confira a conexão do WhatsApp)'));
+      document.getElementById('novo-nome').value = '';
+      document.getElementById('novo-zap').value = '';
+      document.getElementById('novo-email').value = '';
+      carregarAssinantes();
+    } else {
+      mostrarStatus('status-novo-assinante', false, d.erro || 'Erro ao cadastrar.');
+    }
+  } catch (e) {
+    mostrarStatus('status-novo-assinante', false, 'Erro: ' + e);
+  }
+}
+
+// ------------------- histórico -------------------
+async function carregarHistorico() {
+  const r = await fetch('/api/historico');
+  const lista = await r.json();
+  const corpo = document.querySelector('#tab-historico tbody');
+  const vazio = document.getElementById('vazio-historico');
+  if (!lista.length) {
+    corpo.innerHTML = ''; vazio.style.display = 'block'; return;
+  }
+  vazio.style.display = 'none';
+  corpo.innerHTML = lista.map(e => `
+    <tr>
+      <td>${e.data.replace('T', ' · ').slice(0, 18)}</td>
+      <td>${e.quantidade} notícias</td>
+      <td>${e.destinos}</td>
+      <td>${e.sucesso}/${e.destinos} ${e.sucesso === e.destinos ? '✅' : '⚠️'}</td>
+    </tr>`).join('');
+}
+
+// recarrega dados ao entrar nas abas
+const trocarAbaOriginal = trocarAba;
+trocarAba = function (nome) {
+  trocarAbaOriginal(nome);
+  if (nome === 'assinantes') carregarAssinantes();
+  if (nome === 'historico') carregarHistorico();
+  if (nome === 'administracao' && !document.getElementById('previa-editavel').value) {
+    document.getElementById('previa-editavel').value = ULTIMA_PREVIA;
+  }
+};
+
+// ------------------- inicialização -------------------
+carregarConfig();
+carregarNoticias();
+carregarAssinantes();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+{
+  "feeds_rss": [
+    {
+      "url": "https://www.automacaoindustrial.info/feed/",
+      "focado": true,
+      "nome": "Automação Industrial"
+    },
+    {
+      "url": "https://www.embarcados.com.br/feed/",
+      "focado": true,
+      "nome": "Embarcados"
+    },
+    {
+      "url": "https://www.manufaturaemfoco.com.br/feed/",
+      "focado": true,
+      "nome": "Manufatura em Foco"
+    },
+    {
+      "url": "https://www.industria40.ind.br/rss",
+      "focado": true,
+      "nome": "Indústria 4.0"
+    },
+    {
+      "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",
+      "focado": false,
+      "nome": "Agência Brasil"
+    },
+    {
+      "url": "https://engenhariae.com.br/feed",
+      "focado": false,
+      "nome": "Engenharia É"
+    }
+  ],
+  "palavras_chave": [
+    "engenharia",
+    "engenheiro",
+    "engineering",
+    "automação",
+    "automation",
+    "automação industrial",
+    "indústria 4.0",
+    "industria 4.0",
+    "manufatura",
+    "manufacturing",
+    "robótica",
+    "robótica industrial",
+    "infraestrutura",
+    "construção civil",
+    "obra pública",
+    "saneamento",
+    "clp",
+    "plc",
+    "scada",
+    "iot industrial",
+    "internet das coisas",
+    "sistemas embarcados",
+    "sensor industrial",
+    "chão de fábrica",
+    "usina",
+    "hidrelétrica",
+    "energia solar",
+    "energia eólica",
+    "petróleo",
+    "refinaria",
+    "mineração",
+    "siderurgia",
+    "metalurgia",
+    "máquina industrial",
+    "cnc",
+    "torno mecânico",
+    "torneamento",
+    "usinagem",
+    "engenharia civil",
+    "engenharia mecânica",
+    "engenharia elétrica",
+    "engenharia de produção",
+    "ferrovia",
+    "rodovia",
+    "ponte",
+    "barragem"
+  ],
+  "palavras_bloqueadas": [
+    "cupom",
+    "promoção",
+    "desconto",
+    "oferta",
+    "preço",
+    "mercado livre",
+    "amazon",
+    "black friday",
+    "barato",
+    "jogo",
+    "jogos",
+    "game",
+    "gamer",
+    "playstation",
+    "xbox",
+    "nintendo",
+    "smartphone",
+    "celular",
+    "iphone",
+    "android",
+    "notebook",
+    "tablet",
+    "tv ",
+    "smart tv",
+    "streaming",
+    "netflix",
+    "série",
+    "filme",
+    "cinema",
+    "robô aspirador",
+    "aspirador",
+    "fone de ouvido",
+    "caixa de som",
+    "monitor gamer",
+    "whatsapp",
+    "instagram",
+    "tiktok",
+    "rede social",
+    "futebol",
+    "copa",
+    "campeonato"
+  ],
+  "max_noticias": 6,
+  "janela_horas": 72,
+  "termos_busca_api": "engenharia OR automação OR indústria OR robótica",
+  "categorias": {
+    "Automação": {
+      "cor": "#2fa241",
+      "palavras": [
+        "automação",
+        "automation",
+        "scada",
+        "clp",
+        "plc",
+        "chão de fábrica",
+        "supervisório",
+        "controlador lógico"
+      ],
+      "fontes": [
+        "Automação Industrial"
+      ]
+    },
+    "Indústria 4.0": {
+      "cor": "#1f7a2f",
+      "palavras": [
+        "indústria 4.0",
+        "industria 4.0",
+        "iot",
+        "internet das coisas",
+        "manufatura inteligente",
+        "digitalização",
+        "transformação digital"
+      ],
+      "fontes": [
+        "Indústria 4.0"
+      ]
+    },
+    "Elétrica & Energia": {
+      "cor": "#c8191e",
+      "palavras": [
+        "energia",
+        "elétrica",
+        "eletrica",
+        "hidrelétrica",
+        "eólica",
+        "energia solar",
+        "subestação",
+        "usina",
+        "transmissão de energia"
+      ],
+      "fontes": []
+    },
+    "Mecânica": {
+      "cor": "#2fa241",
+      "palavras": [
+        "mecânica",
+        "usinagem",
+        "cnc",
+        "torno mecânico",
+        "torneamento",
+        "máquina industrial",
+        "manutenção industrial",
+        "engenharia mecânica"
+      ],
+      "fontes": []
+    },
+    "Civil & Infraestrutura": {
+      "cor": "#1f7a2f",
+      "palavras": [
+        "construção civil",
+        "obra pública",
+        "ponte",
+        "barragem",
+        "rodovia",
+        "ferrovia",
+        "saneamento",
+        "infraestrutura",
+        "engenharia civil"
+      ],
+      "fontes": []
+    },
+    "Embarcados": {
+      "cor": "#c8191e",
+      "palavras": [
+        "sistemas embarcados",
+        "sensor",
+        "microcontrolador",
+        "esp32",
+        "arduino",
+        "firmware",
+        "sensor industrial"
+      ],
+      "fontes": [
+        "Embarcados"
+      ]
+    },
+    "Robótica": {
+      "cor": "#2fa241",
+      "palavras": [
+        "robótica",
+        "robô",
+        "robotics",
+        "robótica industrial"
+      ],
+      "fontes": []
+    }
+  },
+  "envio": {
+    "ativo": false,
+    "horario": "08:00",
+    "ultimo_envio": ""
+  },
+  "credenciais": {
+    "uazapi_url": "https://free.uazapi.com",
+    "uazapi_token": "975b83b4-9425-4b36-8228-8f2e963eaeee",
+    "whats_destino": "5531984359449",
+    "gnews_apikey": "",
+    "newsdata_apikey": ""
+  }
+}

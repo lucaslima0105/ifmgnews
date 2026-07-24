@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assine o IFMG News — R$ 19,90/mês</title>
+<link rel="icon" type="image/png" href="/static/favicon-192.png">
+<style>
+  :root {
+    --red: #2fa241; --red-dark: #1f7a2f; --ink: #141414; --navy: #16222e;
+    --steel: #2c3947; --gray: #6e6e73; --line: #e3e3e3; --paper: #f6f5f3;
+    --amber: #e8a33d; --ok: #1f7a33;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; min-height: 100vh; }
+
+  .masthead { background: #fff; border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .masthead-inner { max-width: 980px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; gap: 16px; align-items: center; text-decoration: none; }
+  .logo img { height: 104px; }
+  .logo .rotulo { font-family: Georgia, serif; font-weight: 700; font-size: 1.7rem; color: var(--ink); }
+  .logo .rotulo span { color: var(--red); }
+  .masthead a.voltar { color: var(--gray); text-decoration: none; font-size: .85rem; }
+  .masthead a.voltar:hover { color: var(--ink); }
+  .faixa { background: var(--red); height: 6px; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 36px 20px 70px; }
+  .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: start; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ---- lado esquerdo: oferta ---- */
+  .oferta { background: var(--navy); color: #fff; padding: 30px 28px; }
+  .oferta .selo { color: var(--amber); font-weight: 800; font-size: .74rem; letter-spacing: .16em; }
+  .oferta h1 { font-family: Georgia, serif; font-size: 1.9rem; margin: 10px 0 4px; letter-spacing: -.4px; }
+  .oferta .preco { font-family: Georgia, serif; font-size: 3.2rem; font-weight: 700; margin: 14px 0 0; }
+  .oferta .preco small { font-size: 1rem; font-weight: 400; color: #9fb2c3; }
+  .oferta .risco { color: #7b8fa1; font-size: .85rem; text-decoration: line-through; }
+  .oferta ul { margin: 22px 0 0; padding: 0; }
+  .oferta li { list-style: none; padding: 8px 0; font-size: .9rem; color: #d7e1ea; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .oferta li::before { content: "✓"; color: var(--amber); font-weight: 800; margin-right: 10px; }
+  .garantia { margin-top: 20px; font-size: .78rem; color: #9fb2c3; line-height: 1.5; }
+
+  /* ---- lado direito: checkout ---- */
+  .checkout { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--red); padding: 28px; }
+  .checkout h2 { font-size: 1.15rem; margin-bottom: 4px; }
+  .checkout .passo { color: var(--gray); font-size: .8rem; margin-bottom: 18px; }
+  label { display: block; font-size: .82rem; font-weight: 600; color: var(--steel); margin: 14px 0 5px; }
+  input[type=text], input[type=email], input[type=tel] {
+    width: 100%; border: 1px solid #c9c9c9; padding: 12px 13px; font-size: .92rem; font-family: inherit;
+  }
+  input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(187,25,25,.12); }
+  .dica { font-size: .74rem; color: var(--gray); margin-top: 4px; }
+
+  .formas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .forma {
+    border: 1.5px solid #c9c9c9; padding: 14px; text-align: center; cursor: pointer;
+    font-weight: 700; font-size: .9rem; transition: all .15s; background: #fff;
+  }
+  .forma small { display: block; font-weight: 400; font-size: .72rem; color: var(--gray); margin-top: 3px; }
+  .forma.ativa { border-color: var(--red); background: #fdf3f3; color: var(--red); }
+
+  .pix-box, .cartao-box { display: none; margin-top: 16px; }
+  .pix-box.visivel, .cartao-box.visivel { display: block; }
+  .qr {
+    width: 170px; height: 170px; margin: 12px auto; background:
+      repeating-conic-gradient(#141414 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+    border: 10px solid #fff; outline: 1px solid var(--line);
+  }
+  .pix-box p { text-align: center; font-size: .8rem; color: var(--gray); }
+  .linha2 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+
+  button.assinar {
+    width: 100%; background: var(--red); color: #fff; border: none; padding: 15px;
+    font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 20px; font-family: inherit;
+    transition: background .15s;
+  }
+  button.assinar:hover { background: var(--red-dark); }
+  button.assinar:disabled { opacity: .5; cursor: wait; }
+  .seguro { text-align: center; font-size: .72rem; color: var(--gray); margin-top: 10px; }
+
+  .status { padding: 12px 16px; margin-top: 14px; font-size: .88rem; display: none; border-left: 4px solid transparent; }
+  .status.ok { display: block; background: #eaf5ec; color: var(--ok); border-left-color: var(--ok); }
+  .status.erro { display: block; background: #fbeaea; color: var(--red); border-left-color: var(--red); }
+
+  /* sucesso */
+  .sucesso { display: none; text-align: center; padding: 40px 24px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--ok); }
+  .sucesso.visivel { display: block; }
+  .sucesso .icone { font-size: 3.4rem; }
+  .sucesso h2 { font-family: Georgia, serif; font-size: 1.6rem; margin: 12px 0 8px; }
+  .sucesso p { color: var(--steel); font-size: .92rem; line-height: 1.6; max-width: 460px; margin: 0 auto 18px; }
+  .sucesso a { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; padding: 12px 26px; font-weight: 700; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="logo" href="/">
+      <img src="/static/logoifmg.png" alt="IFMG">
+      <span class="rotulo">IFMG <span>News</span></span>
+    </a>
+    <a class="voltar" href="/">← Voltar ao jornal</a>
+  </div>
+</div>
+<div class="faixa"></div>
+
+<main>
+  <div class="grid" id="area-checkout">
+    <section class="oferta">
+      <div class="selo">ASSINATURA DIGITAL</div>
+      <h1>O essencial da engenharia, todos os dias no seu WhatsApp.</h1>
+      <div class="risco">de R$ 29,90</div>
+      <div class="preco">R$ 19,90<small>/mês</small></div>
+      <ul>
+        <li>Boletim diário de engenharia no WhatsApp</li>
+        <li>Curadoria de automação industrial e embarcados</li>
+        <li>Fontes especializadas nacionais e internacionais</li>
+        <li>Indústria 4.0, robótica, energia e infraestrutura</li>
+        <li>Sem anúncios, direto ao ponto</li>
+        <li>Cancele quando quiser, sem multa</li>
+      </ul>
+      <div class="garantia">🛡️ Garantia de 7 dias: não gostou, devolvemos seu dinheiro.<br>
+      Projeto acadêmico — o pagamento é simulado para fins de demonstração.</div>
+    </section>
+
+    <section class="checkout">
+      <h2>Finalizar assinatura</h2>
+      <div class="passo">Passo único · leva menos de 1 minuto</div>
+
+      <label>Nome completo</label>
+      <input type="text" id="ass-nome" placeholder="Seu nome">
+
+      <label>WhatsApp (com DDI e DDD)</label>
+      <input type="tel" id="ass-zap" placeholder="5511999999999">
+      <div class="dica">É neste número que você receberá o boletim diário.</div>
+
+      <label>E-mail (opcional)</label>
+      <input type="email" id="ass-email" placeholder="voce@email.com">
+
+      <label>Forma de pagamento</label>
+      <div class="formas">
+        <div class="forma ativa" data-forma="pix" onclick="trocarForma('pix')">PIX<small>aprovação imediata</small></div>
+        <div class="forma" data-forma="cartao" onclick="trocarForma('cartao')">Cartão<small>renovação automática</small></div>
+      </div>
+
+      <div class="pix-box visivel" id="box-pix">
+        <div class="qr"></div>
+        <p>Escaneie o QR Code no app do seu banco<br>(simulação — projeto acadêmico)</p>
+      </div>
+
+      <div class="cartao-box" id="box-cartao">
+        <label>Número do cartão</label>
+        <input type="text" id="cc-num" placeholder="0000 0000 0000 0000" maxlength="19">
+        <div class="linha2">
+          <div>
+            <label>Nome no cartão</label>
+            <input type="text" id="cc-nome" placeholder="COMO NO CARTÃO">
+          </div>
+          <div>
+            <label>Validade</label>
+            <input type="text" id="cc-val" placeholder="MM/AA" maxlength="5">
+          </div>
+          <div>
+            <label>CVV</label>
+            <input type="text" id="cc-cvv" placeholder="123" maxlength="4">
+          </div>
+        </div>
+      </div>
+
+      <button class="assinar" id="btn-assinar" onclick="assinar()">CONFIRMAR ASSINATURA — R$ 19,90/mês</button>
+      <div class="seguro">🔒 Ambiente seguro · Pagamento simulado (demonstração acadêmica)</div>
+      <div id="status-assinar" class="status"></div>
+    </section>
+  </div>
+
+  <div class="sucesso" id="area-sucesso">
+    <div class="icone">🎉</div>
+    <h2>Assinatura confirmada!</h2>
+    <p id="msg-sucesso">Bem-vindo(a) ao IFMG News! A partir de amanhã você receberá o boletim
+    diário de engenharia no seu WhatsApp. Enviamos uma mensagem de boas-vindas agora mesmo.</p>
+    <a href="/">Voltar ao jornal</a>
+  </div>
+</main>
+
+<script>
+let FORMA = 'pix';
+
+function trocarForma(f) {
+  FORMA = f;
+  document.querySelectorAll('.forma').forEach(el =>
+    el.classList.toggle('ativa', el.dataset.forma === f));
+  document.getElementById('box-pix').classList.toggle('visivel', f === 'pix');
+  document.getElementById('box-cartao').classList.toggle('visivel', f === 'cartao');
+}
+
+function mostrarStatus(ok, texto) {
+  const el = document.getElementById('status-assinar');
+  el.className = 'status ' + (ok ? 'ok' : 'erro');
+  el.textContent = texto;
+}
+
+async function assinar() {
+  const nome = document.getElementById('ass-nome').value.trim();
+  const zap = document.getElementById('ass-zap').value.replace(/\D/g, '');
+  const email = document.getElementById('ass-email').value.trim();
+
+  if (nome.length < 2) return mostrarStatus(false, 'Informe seu nome.');
+  if (zap.length < 12) return mostrarStatus(false, 'WhatsApp inválido. Use o formato 5511999999999.');
+  if (FORMA === 'cartao') {
+    const num = document.getElementById('cc-num').value.replace(/\D/g, '');
+    if (num.length < 13) return mostrarStatus(false, 'Número de cartão inválido (simulação).');
+  }
+
+  const btn = document.getElementById('btn-assinar');
+  btn.disabled = true; btn.textContent = 'Processando pagamento…';
+
+  try {
+    const r = await fetch('/api/assinar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, whatsapp: zap, email, forma_pagamento: FORMA }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('area-checkout').style.display = 'none';
+      document.getElementById('area-sucesso').classList.add('visivel');
+      if (!d.boas_vindas) {
+        document.getElementById('msg-sucesso').textContent =
+          'Assinatura registrada! O envio da mensagem de boas-vindas será feito assim que o WhatsApp do sistema estiver conectado.';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      mostrarStatus(false, d.erro || 'Erro ao processar.');
+    }
+  } catch (e) {
+    mostrarStatus(false, 'Erro: ' + e);
+  }
+  btn.disabled = false; btn.textContent = 'CONFIRMAR ASSINATURA — R$ 19,90/mês';
+}
+
+// máscara simples do cartão
+document.getElementById('cc-num').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
+});
+document.getElementById('cc-val').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4).replace(/(\d{2})(?=\d)/, '$1/');
+});
+</script>
+</body>
+</html>
